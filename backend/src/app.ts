@@ -23,6 +23,7 @@ import { notificationRoutes } from './modules/notifications/notification.routes'
 import { notesRoutes } from './modules/notes/notes.routes';
 import { adminReportRoutes } from './modules/reports/report.routes';
 import { socialPublisherRoutes } from './modules/social-publisher/socialPublisher.routes';
+import { socialAccountRoutes } from './modules/social-publisher/socialAccount.routes';
 import { adminAiRoutes, aiCourseRoutes, aiRoutes } from './modules/ai/ai.routes';
 import {
   attemptRoutes,
@@ -88,6 +89,7 @@ export function createApp(): Express {
   app.use('/api/v1/admin/coupons', adminCouponRoutes);
   app.use('/api/v1/admin/reports', adminReportRoutes);
   app.use('/api/v1/admin/social-publisher', socialPublisherRoutes);
+  app.use('/api/v1/social/accounts', socialAccountRoutes);
   app.use('/api/v1/instructor/analytics', instructorAnalyticsRoutes);
 
   app.use(notFound);

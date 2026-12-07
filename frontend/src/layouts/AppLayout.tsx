@@ -104,9 +104,13 @@ function UserMenu(): ReactElement {
         className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted"
         aria-label={t('nav.openProfileFor', { name: user.name })}
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-          {userInitials(user.name)}
-        </span>
+        {user.avatarUrl !== undefined && user.avatarUrl !== '' ? (
+          <img src={user.avatarUrl} alt="" className="size-8 rounded-full object-cover" />
+        ) : (
+          <span className="flex size-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            {userInitials(user.name)}
+          </span>
+        )}
         <span className="hidden max-w-32 truncate text-sm font-medium sm:block">
           {user.name}
         </span>

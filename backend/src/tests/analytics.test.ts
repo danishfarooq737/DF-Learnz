@@ -326,7 +326,7 @@ describe('instructor course analytics', () => {
     // The seed has danish through lesson 0 only, fatima through
     // lessons 0–1, and hamza through nothing — and nobody finished
     // the course, so completions taper off across the lessons.
-    expect(analytics.lessons).toHaveLength(4);
+    expect(analytics.lessons).toHaveLength(5);
     expect(analytics.lessons[0]).toMatchObject({
       completedCount: 2,
       enrolledStudents: 3,
@@ -343,6 +343,11 @@ describe('instructor course analytics', () => {
       completionRate: 0,
     });
     expect(analytics.lessons[3]).toMatchObject({
+      completedCount: 0,
+      enrolledStudents: 3,
+      completionRate: 0,
+    });
+    expect(analytics.lessons[4]).toMatchObject({
       completedCount: 0,
       enrolledStudents: 3,
       completionRate: 0,

@@ -46,9 +46,10 @@ export async function getSocialPost(request: Request, response: Response): Promi
 
 /** GET /api/v1/admin/social-publisher/config — configured platforms (booleans only). */
 export async function getSocialPublisherConfig(
-  _request: Request,
+  request: Request,
   response: Response,
 ): Promise<void> {
-  const result = getSocialPublisherConfigService();
+  const adminId = requireAuthenticatedUserId(request);
+  const result = await getSocialPublisherConfigService(adminId);
   sendSuccess(response, 200, { config: result }, 'Social publisher configuration retrieved');
 }

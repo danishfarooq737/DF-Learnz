@@ -119,19 +119,27 @@ interface SeedCoursePlan {
   }>;
 }
 
-const TEXT_LESSON = (title: string, body: string): SeedCoursePlan['lessons'][number] => ({
-  sectionTitle: 'Getting Started',
+const TEXT_LESSON = (
+  sectionTitle: string,
+  title: string,
+  body: string,
+): SeedCoursePlan['lessons'][number] => ({
+  sectionTitle,
   title,
   type: 'text',
   content: body,
   durationSeconds: 300,
 });
 
-const VIDEO_LESSON = (title: string): SeedCoursePlan['lessons'][number] => ({
-  sectionTitle: 'Getting Started',
+const VIDEO_LESSON = (
+  sectionTitle: string,
+  title: string,
+  videoUrl: string,
+): SeedCoursePlan['lessons'][number] => ({
+  sectionTitle,
   title,
   type: 'video',
-  content: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+  content: videoUrl,
   durationSeconds: 600,
 });
 
@@ -144,10 +152,10 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'beginner',
     publish: true,
     lessons: [
-      TEXT_LESSON('Welcome to React', 'React is a JavaScript library for building user interfaces from components.'),
-      TEXT_LESSON('Components and Props', 'Components are reusable pieces of UI. Props pass data into them.'),
-      VIDEO_LESSON('Your First Component'),
-      TEXT_LESSON('State and Hooks', 'State lets a component remember things. Hooks like useState manage it.'),
+      TEXT_LESSON('Getting Started', 'Welcome to React', 'React is a JavaScript library for building user interfaces from reusable components.'),
+      TEXT_LESSON('Core Concepts', 'Components and Props', 'A component is a reusable piece of UI that receives data through props.'),
+      VIDEO_LESSON('Core Concepts', 'Your First Component', 'https://www.youtube.com/watch?v=SqcY0GlETPk'),
+      TEXT_LESSON('Hands-On Practice', 'State and Hooks', 'State lets a component remember information, and the useState hook manages it.'),
     ],
   },
   {
@@ -158,10 +166,11 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'intermediate',
     publish: true,
     lessons: [
-      TEXT_LESSON('Setting Up Express', 'Express is a minimal web framework for Node.js.'),
-      VIDEO_LESSON('Routing Basics'),
-      TEXT_LESSON('Validation with Zod', 'Zod schemas validate request bodies before handlers run.'),
-      TEXT_LESSON('Connecting MongoDB', 'Mongoose models map JavaScript objects to MongoDB documents.'),
+      TEXT_LESSON('Getting Started', 'Setting Up Express', 'Express is a minimal web framework for building servers with Node.js.'),
+      VIDEO_LESSON('Core Concepts', 'Routing Basics', 'https://www.youtube.com/watch?v=bkHGJH3tu2c'),
+      TEXT_LESSON('Core Concepts', 'Validation with Zod', 'Zod schemas check request bodies before a handler ever runs.'),
+      TEXT_LESSON('Hands-On Practice', 'Connecting MongoDB', 'Mongoose maps JavaScript objects to documents stored in MongoDB.'),
+      TEXT_LESSON('Hands-On Practice', 'Error Handling', 'A central error handler turns every failure into one consistent JSON response.'),
     ],
   },
   {
@@ -172,10 +181,10 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'beginner',
     publish: true,
     lessons: [
-      TEXT_LESSON('Python Refresher', 'Lists, dicts and functions are the core of Python data work.'),
-      TEXT_LESSON('Pandas DataFrames', 'A DataFrame is a table: rows are records, columns are fields.'),
-      VIDEO_LESSON('Plotting Your First Chart'),
-      TEXT_LESSON('Cleaning Messy Data', 'Real data has missing values and wrong types. Clean before you analyze.'),
+      TEXT_LESSON('Getting Started', 'Python Refresher', 'Lists, dictionaries, and functions are the core of Python data work.'),
+      TEXT_LESSON('Core Concepts', 'Pandas DataFrames', 'A DataFrame is a table where each row is a record and each column is a field.'),
+      VIDEO_LESSON('Core Concepts', 'Plotting Your First Chart', 'https://www.youtube.com/watch?v=mLs61qDi_ys'),
+      TEXT_LESSON('Hands-On Practice', 'Cleaning Messy Data', 'Real data has missing values and wrong types, so always clean it before analysis.'),
     ],
   },
   {
@@ -186,10 +195,11 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'beginner',
     publish: true,
     lessons: [
-      TEXT_LESSON('Design Principles', 'Contrast, alignment, repetition and proximity guide the eye.'),
-      TEXT_LESSON('Color and Type', 'Pick a palette with one accent and pair fonts with clear roles.'),
-      VIDEO_LESSON('Figma Walkthrough'),
-      TEXT_LESSON('Designing for Accessibility', 'Contrast ratios and keyboard support are requirements, not extras.'),
+      TEXT_LESSON('Getting Started', 'Design Principles', 'Contrast, alignment, repetition, and proximity guide the eye through a layout.'),
+      TEXT_LESSON('Core Concepts', 'Color and Type', 'Pick one accent color and pair fonts that each have a clear role.'),
+      VIDEO_LESSON('Core Concepts', 'Figma Walkthrough', 'https://www.youtube.com/embed/D56hs0Twfco'),
+      TEXT_LESSON('Hands-On Practice', 'Designing for Accessibility', 'Contrast ratios and keyboard support are requirements, not extras.'),
+      TEXT_LESSON('Hands-On Practice', 'From Wireframe to Mockup', 'A wireframe fixes the layout first, and the mockup adds the visual details afterward.'),
     ],
   },
   {
@@ -200,10 +210,11 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'intermediate',
     publish: true,
     lessons: [
-      TEXT_LESSON('Why Types Help', 'Types catch mistakes at compile time instead of runtime.'),
-      TEXT_LESSON('Generics', 'Generics let a function work with many types while staying type-safe.'),
-      VIDEO_LESSON('Strict Mode Explained'),
-      TEXT_LESSON('Typing API Responses', 'Model your API shapes once and reuse them everywhere.'),
+      TEXT_LESSON('Getting Started', 'Why Types Help', 'Types catch mistakes at compile time instead of at runtime.'),
+      TEXT_LESSON('Core Concepts', 'Generics', 'Generics let one function work with many types while staying type-safe.'),
+      VIDEO_LESSON('Core Concepts', 'Strict Mode Explained', 'https://www.youtube.com/watch?v=gieEQFIfgYc'),
+      TEXT_LESSON('Hands-On Practice', 'Typing API Responses', 'Model each API shape once and reuse it across the whole app.'),
+      TEXT_LESSON('Hands-On Practice', 'Utility Types in Action', 'Utility types like Partial and Pick reshape existing types without rewriting them.'),
     ],
   },
   {
@@ -214,10 +225,11 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'intermediate',
     publish: true,
     lessons: [
-      TEXT_LESSON('Dart Basics', 'Dart is the language behind Flutter: sound null safety included.'),
-      TEXT_LESSON('Widgets', 'Everything in Flutter is a widget — layout, text and buttons alike.'),
-      VIDEO_LESSON('Your First Screen'),
-      TEXT_LESSON('State Management', 'setState works for small apps; providers scale better.'),
+      TEXT_LESSON('Getting Started', 'Dart Basics', 'Dart is the language behind Flutter, with sound null safety built in.'),
+      TEXT_LESSON('Core Concepts', 'Widgets', 'Everything in Flutter is a widget, from layout and text to buttons.'),
+      VIDEO_LESSON('Core Concepts', 'Your First Screen', 'https://www.youtube.com/watch?v=O-HUz50BqR8'),
+      TEXT_LESSON('Hands-On Practice', 'State Management', 'setState works for small apps, while providers scale better as apps grow.'),
+      TEXT_LESSON('Hands-On Practice', 'Navigation Between Screens', 'A navigator pushes a new screen onto a stack and pops it to go back.'),
     ],
   },
   {
@@ -228,8 +240,9 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'advanced',
     publish: false,
     lessons: [
-      TEXT_LESSON('Compound Components', 'Components that share state implicitly through context.'),
-      TEXT_LESSON('Memoization', 'useMemo and useCallback avoid wasted renders.'),
+      TEXT_LESSON('Core Concepts', 'Compound Components', 'Compound components share state implicitly through React context.'),
+      TEXT_LESSON('Core Concepts', 'Memoization', 'useMemo and useCallback skip work that would only repeat the last render.'),
+      TEXT_LESSON('Hands-On Practice', 'Performance Audit', 'The React profiler shows which components render too often and why.'),
     ],
   },
   {
@@ -240,8 +253,9 @@ const SEED_COURSES: SeedCoursePlan[] = [
     difficulty: 'beginner',
     publish: false,
     lessons: [
-      TEXT_LESSON('What Is a KPI?', 'A KPI is a number tied to a business goal, tracked over time.'),
-      TEXT_LESSON('Dashboards That Work', 'Show the decision first, the chart second.'),
+      TEXT_LESSON('Getting Started', 'What Is a KPI?', 'A KPI is a number tied to a business goal and tracked over time.'),
+      TEXT_LESSON('Core Concepts', 'Dashboards That Work', 'Show the decision first and the chart second.'),
+      TEXT_LESSON('Core Concepts', 'Reading Trends', 'Compare each metric with its previous period before calling a change a trend.'),
     ],
   },
 ];

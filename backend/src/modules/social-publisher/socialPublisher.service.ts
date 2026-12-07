@@ -8,6 +8,7 @@ import {
 } from '../../utils/pagination';
 import { getAiProvider } from '../../services/ai/aiProviderFactory';
 import type { AiProvider } from '../../services/ai/aiProvider';
+import type { SocialPublisher } from '../../services/social/socialPublishers';
 import {
   buildPublisher,
   socialPublisherConfig,
@@ -16,6 +17,10 @@ import {
   type SocialPublisherConfig,
   type SocialPublishResult,
 } from '../../services/social/socialPublishers';
+import {
+  getPublisherConfigViewForAdmin,
+  resolvePublisherConfigForAdmin,
+} from './socialAccount.service';
 import {
   MAX_SOCIAL_IMAGE_BYTES,
   saveSocialImage,
@@ -194,6 +199,24 @@ function dedupePlatforms(platforms: SocialPlatform[]): SocialPlatform[] {
 }
 
 /**
+ * Resolves the publisher credentials for one platform: an injected test
+ * config wins, then the admin's ACTIVE connected account (token
+ * decrypted at call time), then the legacy .env token. A platform with
+ * neither is left unconfigured and reports itself as such.
+ */
+async function resolvePlatformPublisherConfig(
+  adminId: string,
+  platform: SocialPlatform,
+  overrides: SocialPublisherOverrides,
+): Promise<SocialPublisherConfig | undefined> {
+  if (overrides.publisherConfig !== undefined) {
+    return overrides.publisherConfig;
+  }
+  const resolved = await resolvePublisherConfigForAdmin(adminId, platform);
+  return resolved.config;
+}
+
+/**
  * POST /publish — publishes to every requested platform and records
  * the attempt. Platforms are attempted even when an earlier one
  * fails, so one provider outage never hides the other results. When
@@ -207,12 +230,14 @@ export async function publishPost(
 ): Promise<SocialPostView> {
   const imageUrl = await resolvePublicImageUrl(input, overrides);
   const platforms = dedupePlatforms(input.platforms);
-  const publishers = platforms.map((platform) =>
-    buildPublisher(platform, overrides.fetchImpl, overrides.publisherConfig),
-  );
+  const publishers: SocialPublisher[] = [];
+  for (const platform of platforms) {
+    const platformConfig = await resolvePlatformPublisherConfig(adminId, platform, overrides);
+    publishers.push(buildPublisher(platform, overrides.fetchImpl, platformConfig));
+  }
   if (publishers.every((publisher) => !publisher.isConfigured())) {
     throw serviceUnavailableError(
-      'No social platform is configured — set the Meta, LinkedIn and TikTok credentials (see the Social Publisher setup notes) before publishing',
+      'No social platform is configured — connect a social account in the Social Publisher, or set the Meta and TikTok credentials (see the Social Publisher setup notes) before publishing',
     );
   }
   const results: SocialPublishResult[] = [];
@@ -280,9 +305,17 @@ export async function getSocialPost(postId: string): Promise<SocialPostView> {
   return toSocialPostView(post);
 }
 
-/** GET /config — which platforms are configured (booleans only, never tokens). */
-export function getSocialPublisherConfig(
+/**
+ * GET /config — which platforms are configured for this admin
+ * (connected account or legacy .env token). Booleans only, never tokens.
+ * An injected test config keeps the old synchronous behaviour.
+ */
+export async function getSocialPublisherConfig(
+  adminId: string,
   overrides: SocialPublisherOverrides = {},
-): SocialPublisherConfigView {
-  return { platforms: socialPublisherConfig(overrides.publisherConfig) };
+): Promise<SocialPublisherConfigView> {
+  if (overrides.publisherConfig !== undefined) {
+    return { platforms: socialPublisherConfig(overrides.publisherConfig) };
+  }
+  return getPublisherConfigViewForAdmin(adminId);
 }

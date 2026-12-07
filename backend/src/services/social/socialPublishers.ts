@@ -15,20 +15,19 @@ import { logger } from '../../utils/logger';
  *   is rejected by the Graph API.
  * - Facebook: a Facebook Page + a Page access token from a Meta
  *   developer app with posting permission.
- * - LinkedIn: a developer app with the "Share on LinkedIn" permission
- *   and an OAuth access token for the posting person (their URN).
  * - TikTok: a TikTok for Developers app with Login Kit and the
  *   video.upload scope (app review for production use). Photo posts
  *   only — video posts are not supported by this publisher. The
- *   access token expires after ~24 hours and there is no refresh
- *   flow here, so the admin pastes a fresh token when it lapses.
+ *   access token expires after ~24 hours; connected accounts refresh
+ *   it automatically (see socialAccount.service), while the legacy
+ *   .env token still needs a fresh paste when it lapses.
  *   TikTok needs a PUBLIC image URL, same as Instagram.
  *
  * `fetchImpl` is injectable so tests can pass a mock fetch — production
  * code uses the global fetch and tests never touch the real APIs.
  */
 
-export const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'linkedin', 'tiktok'] as const;
+export const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'tiktok'] as const;
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
@@ -107,8 +106,6 @@ export interface SocialPublisherConfig {
   metaPageAccessToken?: string | undefined;
   metaPageId?: string | undefined;
   metaInstagramBusinessAccountId?: string | undefined;
-  linkedInAccessToken?: string | undefined;
-  linkedInPersonUrn?: string | undefined;
   /** TikTok Content Posting API access token (video.upload scope). */
   tiktokAccessToken?: string | undefined;
 }
@@ -119,8 +116,6 @@ export function readSocialPublisherConfig(): SocialPublisherConfig {
     metaPageAccessToken: env.META_PAGE_ACCESS_TOKEN,
     metaPageId: env.META_PAGE_ID,
     metaInstagramBusinessAccountId: env.META_INSTAGRAM_BUSINESS_ACCOUNT_ID,
-    linkedInAccessToken: env.LINKEDIN_ACCESS_TOKEN,
-    linkedInPersonUrn: env.LINKEDIN_PERSON_URN,
     tiktokAccessToken: env.TIKTOK_ACCESS_TOKEN,
   };
 }
@@ -400,157 +395,6 @@ export class InstagramPublisher implements SocialPublisher {
   }
 }
 
-const LINKEDIN_API_BASE_URL = 'https://api.linkedin.com/v2';
-
-/** LinkedIn upload-registration response (only the fields we read). */
-interface LinkedInRegisterUploadResponse {
-  value?: {
-    asset?: string;
-    uploadMechanism?: {
-      'com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest'?: {
-        uploadUrl?: string;
-      };
-    };
-  };
-}
-
-/**
- * LinkedIn publisher (UGC Posts API, three steps): register an image
- * upload, PUT the image bytes to the returned URL, then create the
- * UGC post referencing the uploaded asset. Requires a developer app
- * with "Share on LinkedIn" and the posting person's URN.
- */
-export class LinkedInPublisher implements SocialPublisher {
-  public readonly platform: SocialPlatform = 'linkedin';
-
-  private readonly fetchImpl: FetchImplementation;
-  private readonly config: SocialPublisherConfig;
-
-  constructor(
-    fetchImpl: FetchImplementation = fetch,
-    config: SocialPublisherConfig = readSocialPublisherConfig(),
-  ) {
-    this.fetchImpl = fetchImpl;
-    this.config = config;
-  }
-
-  isConfigured(): boolean {
-    return (
-      isConfiguredValue(this.config.linkedInAccessToken) &&
-      isConfiguredValue(this.config.linkedInPersonUrn)
-    );
-  }
-
-  async publish(input: SocialPublishInput): Promise<SocialPublishResult> {
-    if (!this.isConfigured()) {
-      return {
-        platform: 'linkedin',
-        status: 'not_configured',
-        error: 'LinkedIn is not configured — set LINKEDIN_ACCESS_TOKEN and LINKEDIN_PERSON_URN',
-      };
-    }
-    try {
-      const author = this.config.linkedInPersonUrn as string;
-      const authHeaders = {
-        Authorization: `Bearer ${this.config.linkedInAccessToken as string}`,
-        'Content-Type': 'application/json',
-        'X-Restli-Protocol-Version': '2.0.0',
-      };
-      const registerResponse = await this.fetchImpl(
-        `${LINKEDIN_API_BASE_URL}/assets?action=registerUpload`,
-        {
-          method: 'POST',
-          headers: authHeaders,
-          body: JSON.stringify({
-            registerUploadRequest: {
-              recipes: ['urn:li:digitalmediaRecipe:feedshare-image'],
-              owner: author,
-              serviceRelationships: [
-                {
-                  relationshipType: 'OWNER',
-                  identifier: 'urn:li:userGeneratedContent',
-                },
-              ],
-            },
-          }),
-        },
-      );
-      const registered = (await readJsonBody(registerResponse)) as unknown as LinkedInRegisterUploadResponse;
-      const asset = registered.value?.asset;
-      const uploadUrl =
-        registered.value?.uploadMechanism?.[
-          'com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest'
-        ]?.uploadUrl;
-      if (!registerResponse.ok || asset === undefined || uploadUrl === undefined) {
-        return {
-          platform: 'linkedin',
-          status: 'failed',
-          error:
-            providerErrorMessage(registered as unknown as Record<string, unknown>) ??
-            `LinkedIn rejected the upload registration (HTTP ${registerResponse.status})`,
-        };
-      }
-      const imageResponse = await this.fetchImpl(input.imageUrl);
-      if (!imageResponse.ok) {
-        return {
-          platform: 'linkedin',
-          status: 'failed',
-          error: `LinkedIn could not download the image (HTTP ${imageResponse.status})`,
-        };
-      }
-      const imageBytes = Buffer.from(await imageResponse.arrayBuffer());
-      const uploadResponse = await this.fetchImpl(uploadUrl, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${this.config.linkedInAccessToken as string}` },
-        body: imageBytes,
-      });
-      if (!uploadResponse.ok) {
-        return {
-          platform: 'linkedin',
-          status: 'failed',
-          error: `LinkedIn rejected the image upload (HTTP ${uploadResponse.status})`,
-        };
-      }
-      const postResponse = await this.fetchImpl(`${LINKEDIN_API_BASE_URL}/ugcPosts`, {
-        method: 'POST',
-        headers: authHeaders,
-        body: JSON.stringify({
-          author,
-          lifecycleState: 'PUBLISHED',
-          specificContent: {
-            'com.linkedin.ugc.ShareContent': {
-              shareCommentary: { text: buildPostText(input.caption, input.hashtags) },
-              shareMediaCategory: 'IMAGE',
-              media: [{ status: 'READY', media: asset }],
-            },
-          },
-          visibility: {
-            'com.linkedin.ugc.MemberNetworkVisibility': 'PUBLIC',
-          },
-        }),
-      });
-      const posted = await readJsonBody(postResponse);
-      if (!postResponse.ok || typeof posted.id !== 'string') {
-        return {
-          platform: 'linkedin',
-          status: 'failed',
-          error:
-            providerErrorMessage(posted) ??
-            `LinkedIn rejected the post (HTTP ${postResponse.status})`,
-        };
-      }
-      return { platform: 'linkedin', status: 'published', externalPostId: posted.id };
-    } catch (error) {
-      logger.warn({ error }, 'LinkedIn publish failed');
-      return {
-        platform: 'linkedin',
-        status: 'failed',
-        error: 'LinkedIn could not be reached — try again later',
-      };
-    }
-  }
-}
-
 const TIKTOK_API_BASE_URL = 'https://open.tiktokapis.com/v2/post/publish';
 
 /** TikTok photo post titles are capped at 90 UTF-16 runes. */
@@ -802,10 +646,7 @@ export function buildPublisher(
   if (platform === 'facebook') {
     return new FacebookPublisher(fetchImpl, resolvedConfig);
   }
-  if (platform === 'tiktok') {
-    return new TikTokPublisher(fetchImpl, resolvedConfig);
-  }
-  return new LinkedInPublisher(fetchImpl, resolvedConfig);
+  return new TikTokPublisher(fetchImpl, resolvedConfig);
 }
 
 /** Which platforms are configured right now (booleans only — never tokens). */
@@ -815,7 +656,6 @@ export function socialPublisherConfig(
   return {
     instagram: new InstagramPublisher(fetch, config).isConfigured(),
     facebook: new FacebookPublisher(fetch, config).isConfigured(),
-    linkedin: new LinkedInPublisher(fetch, config).isConfigured(),
     tiktok: new TikTokPublisher(fetch, config).isConfigured(),
   };
 }

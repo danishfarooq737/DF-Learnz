@@ -5,7 +5,7 @@ import { PrivacyPage } from '@/pages/PrivacyPage';
 
 /**
  * Privacy policy page tests: the page is static public content, so the
- * tests pin the pieces Meta/LinkedIn/TikTok app review actually checks
+ * tests pin the pieces Meta/TikTok app review actually checks
  * for — the policy exists, names what is collected, explains the Social
  * Publisher tokens, and links back to sign-in.
  */
@@ -20,7 +20,7 @@ describe('PrivacyPage', () => {
     expect(screen.getByRole('heading', { name: 'DF Learn' })).toBeInTheDocument();
     expect(screen.getByText('Privacy Policy')).toBeInTheDocument();
     expect(screen.getByText('Effective 1 December 2026')).toBeInTheDocument();
-    expect(screen.getAllByText(/danishfarooqraja2006@gmail.com/)).toHaveLength(2);
+    expect(screen.getAllByText(/danishfarooqraja2006@gmail.com/)).toHaveLength(3);
   });
 
   it('explains data collection, AI use and the Social Publisher tokens', () => {
@@ -34,6 +34,8 @@ describe('PrivacyPage', () => {
     expect(screen.getByRole('heading', { name: 'AI features' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Social Publisher' })).toBeInTheDocument();
     expect(screen.getByText(/never shown inside the app/)).toBeInTheDocument();
+    expect(screen.getByText(/stored encrypted in our database/)).toBeInTheDocument();
+    expect(screen.getByText(/disconnect a connected account at any time/)).toBeInTheDocument();
   });
 
   it('links back to sign-in', () => {

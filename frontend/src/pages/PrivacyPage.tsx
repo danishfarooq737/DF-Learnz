@@ -17,7 +17,7 @@ function PolicySection({ title, children }: { title: string; children: ReactNode
 }
 
 /**
- * Public privacy policy — no sign-in required. Meta, LinkedIn and
+ * Public privacy policy — no sign-in required. Meta and
  * TikTok require a reachable privacy policy URL when an app is created
  * and reviewed, so this page is a top-level public route (/privacy)
  * outside the protected app shell. It states plainly what DF Learn
@@ -82,12 +82,29 @@ export function PrivacyPage(): ReactElement {
           <PolicySection title="Social Publisher">
             <p>
               The Social Publisher lets a DF Learn administrator publish a course post to
-              Instagram, Facebook, LinkedIn or TikTok. A post is published only when an
+              Instagram, Facebook or TikTok. A post is published only when an
               administrator chooses an image, reviews the caption and clicks Publish — nothing
-              is posted automatically. The access tokens for those platforms are stored only on
-              our server and are never shown inside the app. Anything published becomes public
-              on the chosen platform under the connected account, exactly as the administrator
-              previewed it.
+              is posted automatically. Anything published becomes public on the chosen
+              platform under the connected account, exactly as the administrator previewed it.
+            </p>
+            <p>
+              To publish, an administrator connects their own social account through that
+              platform&apos;s sign-in (TikTok Login Kit or Facebook Login). When they do, the platform shares only the profile information needed
+              to identify the account: the profile name, the profile picture, and the
+              platform user ID. We also receive the permissions the administrator grants for
+              posting (for example, managing a Facebook Page and publishing to a linked
+              Instagram Business account, or uploading to TikTok). We never receive the
+              administrator&apos;s social account password.
+            </p>
+            <p>
+              The access tokens for connected accounts are stored encrypted in our database
+              (AES-256-GCM) and are used only to publish posts the administrator chooses, and
+              to refresh an expiring token. Tokens are never shown inside the app, never put
+              in a page or email, and never shared with any other party. An administrator can
+              disconnect a connected account at any time from the Social Publisher page —
+              disconnecting deletes the stored tokens and, where the platform supports it,
+              revokes the authorisation there as well. To ask for all of a connected
+              account&apos;s stored data to be deleted, email danishfarooqraja2006@gmail.com.
             </p>
           </PolicySection>
 
@@ -117,7 +134,11 @@ export function PrivacyPage(): ReactElement {
               danishfarooqraja2006@gmail.com. Certificates that have already been issued may
               be kept for verification purposes after an account is deleted. If you signed in
               with Google, you can also revoke DF Learn&apos;s access from your Google account
-              settings at any time.
+              settings at any time. If you connected a social account for the Social Publisher,
+              disconnecting it in the app deletes its stored tokens; you can also ask us by
+              email to delete all of that connected account&apos;s stored data, and you can
+              revoke DF Learn&apos;s access from the social platform&apos;s own settings at any
+              time.
             </p>
           </PolicySection>
 

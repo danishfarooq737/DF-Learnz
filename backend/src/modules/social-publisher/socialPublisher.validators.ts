@@ -96,6 +96,5 @@ export type SocialPostIdParams = z.infer<typeof socialPostIdParamSchema>;
 export const SOCIAL_PLATFORM_NAMES: Record<SocialPlatform, string> = {
   instagram: 'Instagram',
   facebook: 'Facebook',
-  linkedin: 'LinkedIn',
   tiktok: 'TikTok',
 };

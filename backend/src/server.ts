@@ -2,6 +2,10 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { connectDatabaseWithRetry, disconnectDatabase } from './database/connection';
 import { ensureDatabaseIndexes } from './database/indexes';
+import {
+  startSocialTokenRefreshScheduler,
+  stopSocialTokenRefreshScheduler,
+} from './services/social/socialTokenRefreshScheduler';
 import { logger } from './utils/logger';
 
 /**
@@ -33,8 +37,13 @@ async function startServer(): Promise<void> {
     void ensureDatabaseIndexes();
   });
 
+  // Refreshes connected social account tokens before they expire
+  // (TikTok ~24h, Meta long-lived ~60 days). No-op in tests.
+  startSocialTokenRefreshScheduler();
+
   const shutdown = async (signal: string): Promise<void> => {
     logger.info({ signal }, 'Graceful shutdown started');
+    stopSocialTokenRefreshScheduler();
     server.close(() => {
       logger.info('HTTP server closed');
     });

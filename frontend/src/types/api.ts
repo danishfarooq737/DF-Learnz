@@ -446,7 +446,7 @@ export interface CertificateVerification {
 }
 
 /** Social Publisher platforms. Mirrors the backend SOCIAL_PLATFORMS. */
-export type SocialPlatform = 'instagram' | 'facebook' | 'linkedin' | 'tiktok';
+export type SocialPlatform = 'instagram' | 'facebook' | 'tiktok';
 
 /** One platform's outcome for a published social post. */
 export interface SocialPlatformResult {
@@ -486,6 +486,24 @@ export interface GeneratedCaption {
 /** GET /api/v1/admin/social-publisher/config response data. */
 export interface SocialPublisherConfig {
   platforms: Record<SocialPlatform, boolean>;
+}
+
+/** A connected social account. Mirrors the backend SocialAccountView — never includes tokens. */
+export interface SocialAccount {
+  id: string;
+  platform: SocialPlatform;
+  platformUserId: string;
+  displayName: string;
+  avatarUrl?: string;
+  pageId?: string;
+  pageName?: string;
+  instagramBusinessAccountId?: string;
+  scopes: string[];
+  status: 'active' | 'expired' | 'revoked';
+  isActive: boolean;
+  tokenExpiresAt?: string;
+  connectedAt: string;
+  lastRefreshedAt?: string;
 }
 
 /** Notification types (Sprint 7). */

@@ -331,7 +331,6 @@ describe('free features end-to-end (real app mounts)', () => {
     expect(config.body.data.config.platforms).toEqual({
       instagram: false,
       facebook: false,
-      linkedin: false,
       tiktok: false,
     });
     const publish = await request(app)
@@ -340,7 +339,7 @@ describe('free features end-to-end (real app mounts)', () => {
       .send({
         imageUrl: 'https://example.com/course.jpg',
         caption: 'New course is live!',
-        platforms: ['facebook', 'instagram', 'linkedin'],
+        platforms: ['facebook', 'instagram'],
         aiGenerated: true,
       });
     expect(publish.status).toBe(503);

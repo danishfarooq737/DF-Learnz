@@ -61,6 +61,7 @@ const MyNotesPage = lazyNamed(() => import('@/pages/NotesPage'), 'NotesPage');
 const NotFoundPage = lazyNamed(() => import('@/pages/NotFoundPage'), 'NotFoundPage');
 const ProfilePage = lazyNamed(() => import('@/pages/ProfilePage'), 'ProfilePage');
 const PrivacyPage = lazyNamed(() => import('@/pages/PrivacyPage'), 'PrivacyPage');
+const TermsPage = lazyNamed(() => import('@/pages/TermsPage'), 'TermsPage');
 const QuizAttemptPage = lazyNamed(() => import('@/pages/QuizAttemptPage'), 'QuizAttemptPage');
 const QuizAttemptsPage = lazyNamed(() => import('@/pages/QuizAttemptsPage'), 'QuizAttemptsPage');
 const QuizBuilderPage = lazyNamed(() => import('@/pages/QuizBuilderPage'), 'QuizBuilderPage');
@@ -122,6 +123,11 @@ export const router = createBrowserRouter([
   {
     path: 'privacy',
     element: lazyPage(<PrivacyPage />),
+    errorElement: <RouteErrorPage />,
+  },
+  {
+    path: 'terms',
+    element: lazyPage(<TermsPage />),
     errorElement: <RouteErrorPage />,
   },
   {

@@ -64,7 +64,7 @@ const socialPlatformResultSchema = new Schema<SocialPlatformResultAttributes>(
   {
     platform: {
       type: String,
-      enum: ['instagram', 'facebook', 'linkedin', 'tiktok'],
+      enum: ['instagram', 'facebook', 'tiktok'],
       required: true,
     },
     status: {

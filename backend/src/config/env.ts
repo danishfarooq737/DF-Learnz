@@ -53,14 +53,27 @@ const envSchema = z.object({
   META_PAGE_ID: z.string().optional(),
   /** Instagram Business/Creator account id linked to the Facebook Page. */
   META_INSTAGRAM_BUSINESS_ACCOUNT_ID: z.string().optional(),
-  /** LinkedIn OAuth access token with the "Share on LinkedIn" scope. */
-  LINKEDIN_ACCESS_TOKEN: z.string().optional(),
-  /** LinkedIn person URN of the posting account, e.g. urn:li:person:abc123. */
-  LINKEDIN_PERSON_URN: z.string().optional(),
   /** TikTok Content Posting API access token (video.upload scope; expires after ~24 hours). */
   TIKTOK_ACCESS_TOKEN: z.string().optional(),
   /** Public base URL serving locally stored social images (Instagram needs a public URL). */
   SOCIAL_IMAGE_BASE_URL: z.string().optional(),
+  /**
+   * Dynamic social accounts (OAuth connect flow) — all optional at boot.
+   * Each platform's connect flow fails closed with a clear error naming
+   * the missing variable when it is used without its credentials.
+   * SOCIAL_TOKEN_ENCRYPTION_KEY encrypts stored account tokens
+   * (AES-256-GCM): 32 bytes as 64 hex characters or base64. Generate
+   * with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   * The legacy .env tokens above stay as a fallback when no connected
+   * account exists for a platform.
+   */
+  SOCIAL_TOKEN_ENCRYPTION_KEY: z.string().optional(),
+  META_APP_ID: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  META_REDIRECT_URI: z.string().optional(),
+  TIKTOK_CLIENT_KEY: z.string().optional(),
+  TIKTOK_CLIENT_SECRET: z.string().optional(),
+  TIKTOK_REDIRECT_URI: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

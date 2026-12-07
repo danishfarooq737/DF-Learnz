@@ -44,6 +44,10 @@ export function AuthLayout(): ReactElement {
         <Link to="/privacy" className="underline-offset-4 hover:underline">
           Privacy Policy
         </Link>
+        {' · '}
+        <Link to="/terms" className="underline-offset-4 hover:underline">
+          Terms of Service
+        </Link>
       </p>
     </div>
   );

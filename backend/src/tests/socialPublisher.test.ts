@@ -30,7 +30,7 @@ import { bearer, loginAs } from './helpers';
  * small test-only Express app that mounts the module's router with the
  * real auth + error middleware — tokens come from the real app's login,
  * so auth behaviour is genuine. Publish calls never touch the real
- * Meta/LinkedIn APIs: every test injects a mock fetch.
+ * Meta/TikTok APIs: every test injects a mock fetch.
  *
  * NOTE: these tests run with NODE_ENV=test and AI_PROVIDER=stub, so
  * caption generation uses the deterministic stub provider.
@@ -70,8 +70,6 @@ const TEST_PUBLISHER_CONFIG: SocialPublisherConfig = {
   metaPageAccessToken: 'test-meta-token',
   metaPageId: 'test-page-id',
   metaInstagramBusinessAccountId: 'test-ig-account-id',
-  linkedInAccessToken: 'test-linkedin-token',
-  linkedInPersonUrn: 'urn:li:person:test-person',
   tiktokAccessToken: 'test-tiktok-token',
 };
 
@@ -119,33 +117,9 @@ function buildSuccessFetch(): FetchImplementation {
       body: { status_code: 'FINISHED' },
     },
     {
-      match: (url, method) => url.includes('registerUpload') && method === 'POST',
-      status: 200,
-      body: {
-        value: {
-          asset: 'urn:li:digitalmediaAsset:test-asset',
-          uploadMechanism: {
-            'com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest': {
-              uploadUrl: 'https://upload.linkedin.test/fake-upload',
-            },
-          },
-        },
-      },
-    },
-    {
       match: (url, method) => url === TEST_IMAGE_URL && method === 'GET',
       status: 200,
       body: {},
-    },
-    {
-      match: (url, method) => url.includes('upload.linkedin.test') && method === 'PUT',
-      status: 201,
-      body: {},
-    },
-    {
-      match: (url, method) => url.includes('/ugcPosts') && method === 'POST',
-      status: 201,
-      body: { id: 'urn:li:share:test-share' },
     },
     {
       match: (url, method) => url.includes('content/init') && method === 'POST',
@@ -418,23 +392,6 @@ describe('social publishing (service, mocked fetch)', () => {
     expect(result.error).toContain('still processing');
   });
 
-  it('publishes to LinkedIn via the register-upload flow', async () => {
-    const admin = await loginAs(app, 'admin');
-    const view = await publishPost(
-      admin.userId,
-      {
-        imageUrl: TEST_IMAGE_URL,
-        caption: 'New course announcement',
-        hashtags: ['OnlineLearning'],
-        platforms: ['linkedin'],
-        aiGenerated: false,
-      },
-      { fetchImpl: buildSuccessFetch(), publisherConfig: TEST_PUBLISHER_CONFIG },
-    );
-    expect(view.platforms[0]?.status).toBe('published');
-    expect(view.platforms[0]?.externalPostId).toBe('urn:li:share:test-share');
-  });
-
   it('publishes to TikTok via the init + status-poll flow', async () => {
     const admin = await loginAs(app, 'admin');
     const view = await publishPost(
@@ -633,7 +590,7 @@ describe('social publishing (service, mocked fetch)', () => {
           imageUrl: TEST_IMAGE_URL,
           caption: 'Test post',
           hashtags: [],
-          platforms: ['facebook', 'instagram', 'linkedin'],
+          platforms: ['facebook', 'instagram'],
           aiGenerated: false,
         },
         { fetchImpl: buildSuccessFetch(), publisherConfig: {} },
@@ -750,7 +707,6 @@ describe('social publisher routes', () => {
     expect(response.body.data.config.platforms).toEqual({
       instagram: false,
       facebook: false,
-      linkedin: false,
       tiktok: false,
     });
     expect(JSON.stringify(response.body)).not.toContain('test-meta-token');
