@@ -35,23 +35,37 @@ import type {
 /** Name of the HttpOnly cookie carrying the refresh token. */
 export const REFRESH_COOKIE_NAME = 'df_refresh_token';
 
+/**
+ * Cookie SameSite mode. The deployed frontend (Vercel) and backend
+ * (Render) live on different sites, so production cookies must use
+ * SameSite=None (which requires Secure) — with Lax the browser
+ * withholds them on cross-site fetch calls, /auth/refresh fails, and
+ * every page refresh drops the user back to login. Locally the
+ * frontend and backend are same-site, so Lax stays: None without
+ * Secure would be rejected by the browser.
+ */
+function cookieSameSite(): 'lax' | 'none' {
+  return env.NODE_ENV === 'production' ? 'none' : 'lax';
+}
+
 function setSessionCookies(
   response: Response,
   refreshToken: string,
   csrfToken: string,
 ): void {
   const secureCookies = env.NODE_ENV === 'production';
+  const sameSite = cookieSameSite();
   response.cookie(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
     secure: secureCookies,
-    sameSite: 'lax',
+    sameSite,
     path: '/api/v1/auth',
     maxAge: REFRESH_TOKEN_TTL_MS,
   });
   response.cookie(CSRF_COOKIE_NAME, csrfToken, {
     httpOnly: false,
     secure: secureCookies,
-    sameSite: 'lax',
+    sameSite,
     path: '/',
     maxAge: REFRESH_TOKEN_TTL_MS,
   });
@@ -59,16 +73,17 @@ function setSessionCookies(
 
 function clearSessionCookies(response: Response): void {
   const secureCookies = env.NODE_ENV === 'production';
+  const sameSite = cookieSameSite();
   response.clearCookie(REFRESH_COOKIE_NAME, {
     httpOnly: true,
     secure: secureCookies,
-    sameSite: 'lax',
+    sameSite,
     path: '/api/v1/auth',
   });
   response.clearCookie(CSRF_COOKIE_NAME, {
     httpOnly: false,
     secure: secureCookies,
-    sameSite: 'lax',
+    sameSite,
     path: '/',
   });
 }
