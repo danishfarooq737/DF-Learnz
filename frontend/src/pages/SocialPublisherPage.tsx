@@ -262,7 +262,12 @@ export function SocialPublisherPage(): ReactElement {
   const configQuery = useQuery({
     queryKey: ['social-publisher', 'config'],
     queryFn: getSocialPublisherConfig,
-    retry: false,
+    // The Render backend sleeps after 15 minutes idle, so this request
+    // often fails or stalls on a cold start. Retry with backoff instead
+    // of giving up once and leaving every checkbox locked.
+    retry: 3,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 8000),
+    refetchOnWindowFocus: true,
   });
   const historyQuery = useQuery({
     queryKey: ['social-publisher', 'posts'],
@@ -596,6 +601,15 @@ export function SocialPublisherPage(): ReactElement {
             <div className="flex flex-wrap gap-4">
               {ALL_PLATFORMS.map((platform) => {
                 const isConfigured = configuredPlatforms?.[platform] ?? false;
+                const isCheckingConfig = configQuery.isPending;
+                // While the config is still loading, say so — the old code
+                // showed "(Not configured)" during the cold-start wait,
+                // which made a working page look broken.
+                const configNote = isCheckingConfig
+                  ? t('common.loading')
+                  : isConfigured
+                    ? null
+                    : t('social.notConfigured');
                 return (
                   <label key={platform} className="flex items-center gap-2 text-sm">
                     <input
@@ -605,9 +619,9 @@ export function SocialPublisherPage(): ReactElement {
                       onChange={() => togglePlatform(platform)}
                     />
                     {t(platformLabelKey(platform))}
-                    {!isConfigured ? (
+                    {configNote !== null ? (
                       <span className="text-xs text-muted-foreground">
-                        ({t('social.notConfigured')})
+                        ({configNote})
                       </span>
                     ) : null}
                   </label>
